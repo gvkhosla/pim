@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// An answer's Markdown: headings, lists, quotes, code blocks, and inline styles by the system's own parser.
-/// A wide table scrolls sideways.
+/// A wide table scrolls sideways; a ```mermaid block is drawn as a diagram when it can be (`DiagramView`).
 struct MarkdownText: View {
     private let blocks: [Block]
     private let onStep: ((OpenStep, Bool) -> Void)?
@@ -48,10 +48,8 @@ struct MarkdownText: View {
                     }
                     .scrollIndicators(.hidden)
                 case .quote(let text): Text(inline(text)).italic().foregroundStyle(.secondary).padding(.leading, 14)
-                case .code(let code):
-                    ScrollView(.horizontal) { Text(code).font(.footnote.monospaced()).padding(12) }
-                        .scrollIndicators(.hidden)
-                        .background(.fill.quaternary, in: .rect(cornerRadius: 10))
+                case .code(let code): CodeBlock(code: code)
+                case .diagram(let code): DiagramView(code: code)
                 }
             }
         }
@@ -78,11 +76,14 @@ nonisolated enum Block: Equatable {
     case table([[String]])
     case quote(String)
     case code(String)
+    /// A ```mermaid block with its closing fence: a diagram when it can be drawn, its code when it can't.
+    case diagram(String)
 
     static func parse(_ source: String) -> [Block] {
         var blocks: [Block] = []
         var paragraph: [String] = []
         var code: [String]?
+        var language = ""
         var table: [String] = []
         func endText() {
             if !paragraph.isEmpty { blocks.append(.text(paragraph.joined(separator: "\n"))) }
@@ -94,11 +95,15 @@ nonisolated enum Block: Equatable {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             if trimmed.hasPrefix("```") {
                 if let open = code {
-                    blocks.append(.code(open.joined(separator: "\n")))
+                    let body = open.joined(separator: "\n")
+                    // As Pi Roam's Markdown draws them: only a ```mermaid block, closed, is a diagram.
+                    blocks.append(language == "mermaid" ? .diagram(body) : .code(body))
                     code = nil
+                    language = ""
                 } else {
                     endText()
                     code = []
+                    language = fenceWord(trimmed)
                 }
             } else if code != nil {
                 code?.append(line)
@@ -136,5 +141,21 @@ nonisolated enum Block: Equatable {
         lines
             .filter { $0.contains { !"|-: ".contains($0) } }
             .map { $0.trimmingCharacters(in: ["|"]).components(separatedBy: "|").map { $0.trimmingCharacters(in: .whitespaces) } }
+    }
+
+    /// The first word of a fence's info string (`mermaid` in ```mermaid): the language, as Pi Roam's Markdown reads it.
+    private static func fenceWord(_ fence: String) -> String {
+        fence.dropFirst(3).trimmingCharacters(in: .whitespaces).split(whereSeparator: \.isWhitespace).first.map(String.init) ?? ""
+    }
+}
+
+/// A code block, and the source of a diagram that couldn't be drawn.
+struct CodeBlock: View {
+    let code: String
+
+    var body: some View {
+        ScrollView(.horizontal) { Text(code).font(.footnote.monospaced()).padding(12) }
+            .scrollIndicators(.hidden)
+            .background(.fill.quaternary, in: .rect(cornerRadius: 10))
     }
 }

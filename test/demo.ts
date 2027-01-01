@@ -19,7 +19,7 @@ const t = await testServer({ plugins: [plugin, TEST_MODEL_PROVIDER] }, context);
 const owner = await machineOwner(t, context);
 const client = await t.client(owner, context);
 const pi = await t.host.root(async (ctx) => (await ctx.get(Things, {})).pi({}, ctx), context);
-const md = "The bed plan is ready. Three beds fit along the south wall, with a path between them.\n\n## Order of work\n\n1. **Dig the edges** before the frost\n2. Fill with compost\n3. Plant garlic, then `mulch` it\n\n```sh\nls beds/ && cat plan.md\n```\n\nThe spacing is in the plan. Shall I order the timber?";
+const md = "The bed plan is ready. Three beds fit along the south wall, with a path between them.\n\n## Order of work\n\n1. **Dig the edges** before the frost\n2. Fill with compost\n3. Plant garlic, then `mulch` it\n\n```sh\nls beds/ && cat plan.md\n```\n\nThe spacing is in the plan. Shall I order the timber?\n\n```mermaid\nflowchart LR\n  Dig[Dig the edges] --> Compost[Fill with compost] --> Plant[Plant garlic] --> Mulch[Mulch it]\n```";
 /** Sessions made from now on run on a model answering `answers`, one per request, the last again and again. */
 async function script(answers: readonly string[]) {
 	const provider = await testModelProvider(t, { workspace: pi, by: owner, script: answers }, context);

@@ -141,6 +141,12 @@ final class RoamUITests: XCTestCase {
         XCTAssertTrue(beds.waitForExistence(timeout: 20))
         beds.tap()
 
+        // The ```mermaid block of the answer is drawn as a diagram, and read out as its kind and its words.
+        let diagram = app.descendants(matching: .any).matching(identifier: "mermaid-diagram").firstMatch
+        XCTAssertTrue(diagram.waitForExistence(timeout: 20))
+        XCTAssertTrue(diagram.label.contains("Flowchart"))
+        XCTAssertTrue(((diagram.value as? String) ?? "").contains("Dig the edges"))
+
         // The steps: a line for all, each on its own, one whole.
         let steps = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Ran 2 commands'")).firstMatch
         XCTAssertTrue(steps.waitForExistence(timeout: 15))

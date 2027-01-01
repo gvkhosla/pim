@@ -21,7 +21,9 @@ extension Font {
 }
 
 enum Look {
-    static let canvas = Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.106, alpha: 1) : UIColor(white: 0.988, alpha: 1) })
+    /// The ground as a UIKit colour too, for Pele's `--pele-bg` in a diagram.
+    static let canvasColor = UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.106, alpha: 1) : UIColor(white: 0.988, alpha: 1) }
+    static let canvas = Color(canvasColor)
     static let added = Color(red: 72 / 255, green: 163 / 255, blue: 132 / 255)
 
     /// The bars' titles in the same face.
